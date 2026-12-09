@@ -1,56 +1,9 @@
-#include "Hello.h"
+#include "Random.h"
+#include "Work.h"
 #include <future>
 #include <iostream>
-#include <numeric>
-#include <random>
 #include <thread>
 
-
-class RandomNumberProvider
-{
-  public:
-  RandomNumberProvider(double min, double max, int seed)
-      : generator(seed)
-      , distribution(min, max)
-  {
-  }
-
-  double getDouble()
-  {
-    return distribution(generator);
-  }
-
-  private:
-  std::mt19937 generator;
-  std::uniform_real_distribution<double> distribution;
-};
-
-struct WorkerTask {
-  int seed;
-  int radius;
-  int count;
-};
-
-struct WorkerResult {
-  int hitCount;
-};
-
-
-void worker(WorkerTask task, std::promise<WorkerResult>&& resultPromise)
-{
-  RandomNumberProvider rand{(double)-task.radius, (double)task.radius, task.seed};
-
-  int hitCount         = 0;
-  double radiusSquared = task.radius * task.radius;
-  for (int i = 0; i < task.count; i++) {
-    double pointX = rand.getDouble();
-    double pointY = rand.getDouble();
-    if (pointX * pointX + pointY * pointY <= radiusSquared) {
-      hitCount++;
-    }
-  }
-  resultPromise.set_value(WorkerResult{hitCount});
-}
 
 double calculateArea(int seed, int checkCount, int radius, int threadCount)
 {
