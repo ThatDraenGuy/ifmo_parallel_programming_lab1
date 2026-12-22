@@ -1,8 +1,9 @@
-#include "Random.h"
 #include "Work.h"
 #include <future>
 #include <iostream>
+#include <string>
 #include <thread>
+#include <vector>
 
 
 double calculateArea(int seed, int checkCount, int radius, int threadCount)
@@ -29,18 +30,62 @@ double calculateArea(int seed, int checkCount, int radius, int threadCount)
   for (std::future<WorkerResult>& result : results) {
     result.wait();
     int threadHitCount = result.get().hitCount;
-    std::cout << threadHitCount << std::endl;
     hitCount += threadHitCount;
   }
 
-  std::cout << hitCount << std::endl;
   return 4.0 * radius * radius * hitCount / checkCount;
 }
 
 
+int getIntArg(std::string arg, int& res)
+{
+  try {
+    std::size_t pos;
+    res = std::stoi(arg, &pos);
+    if (pos < arg.size()) {
+      std::cerr << "Number has trailing symbols: " << arg << std::endl;
+      return 1;
+    }
+  } catch (std::invalid_argument const& e) {
+    std::cerr << "Not a number: " << arg << '\n';
+    return 1;
+  } catch (std::out_of_range const& e) {
+    std::cerr << "Number out of range: " << arg << '\n';
+    return 1;
+  }
+  return 0;
+}
+
 int main(int argc, char** argv)
 {
-  double res = calculateArea(1, 100000, 1, 10);
-  std::cout << res << std::endl;
+  int res;
+  int checkCount;
+  int seed;
+  if (argc == 2) {
+    res = getIntArg(argv[1], checkCount);
+    if (res) {
+      return res;
+    }
+    seed = 0;
+  } else if (argc == 3) {
+    int res = getIntArg(argv[1], checkCount);
+    if (res) {
+      return res;
+    }
+    res = getIntArg(argv[2], seed);
+    if (res) {
+      return res;
+    }
+  } else {
+    std::cerr << "Usage: ./system-threads tries [seed]" << std::endl;
+    return 1;
+  }
+
+  if (checkCount <= 0) {
+    std::cerr << "Number of checks has to be positive" << std::endl;
+    return 1;
+  }
+
+  // TODO calc
   return 0;
 }
