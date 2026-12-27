@@ -24,7 +24,7 @@ Cpp11BracedListStyle: true
 ExperimentalAutoDetectBinPacking: false
 IndentCaseLabels: true
 IndentRequiresClause: false
-IndentWidth: 4
+IndentWidth: 2
 MaxEmptyLinesToKeep: 2
 NamespaceIndentation: None
 ObjCSpaceAfterProperty: true
