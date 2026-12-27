@@ -1,5 +1,8 @@
 #include "Work.h"
+#include <chrono>
 #include <future>
+#include <iomanip>
+#include <ios>
 #include <iostream>
 #include <string>
 #include <thread>
@@ -85,7 +88,26 @@ int main(int argc, char** argv)
     std::cerr << "Number of checks has to be positive" << std::endl;
     return 1;
   }
+  if (seed < 0) {
+    std::cerr << "Seed has to be non-negative" << std::endl;
+    return 1;
+  }
 
-  // TODO calc
+
+  int radius;
+  int threadCount;
+
+  std::cout << std::fixed << std::setprecision(3);
+  while (std::cin >> radius >> threadCount) {
+    if (radius <= 0 || threadCount <= 0) {
+      std::cerr << "Radius and thread count have to be non-negative" << std::endl;
+      return 1;
+    }
+    auto start_time                                     = std::chrono::high_resolution_clock::now();
+    double result                                       = calculateArea(seed, checkCount, radius, threadCount);
+    auto end_time                                       = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double, std::milli> exec_time = end_time - start_time;
+    std::cout << exec_time.count() << " " << result << "\n";
+  }
   return 0;
 }
